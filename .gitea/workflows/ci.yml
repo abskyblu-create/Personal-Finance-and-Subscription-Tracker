@@ -9,6 +9,8 @@ on:
 jobs:
   trivy-scan:
     runs-on: ubuntu-latest
+    env:
+      TRIVY_VERSION: 0.56.1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -19,32 +21,41 @@ jobs:
           docker build -t analytics-api:ci ./api2
           docker build -t finance-frontend:ci ./frontend
 
+      - name: Pull Trivy image
+        run: docker pull aquasec/trivy:${TRIVY_VERSION}
+
       - name: Trivy scan api1
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: subscription-api:ci
-          format: table
-          severity: MEDIUM,HIGH,CRITICAL
-          exit-code: 1
-          ignore-unfixed: true
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:${TRIVY_VERSION} image \
+            --severity MEDIUM,HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --format table \
+            subscription-api:ci
 
       - name: Trivy scan api2
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: analytics-api:ci
-          format: table
-          severity: MEDIUM,HIGH,CRITICAL
-          exit-code: 1
-          ignore-unfixed: true
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:${TRIVY_VERSION} image \
+            --severity MEDIUM,HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --format table \
+            analytics-api:ci
 
       - name: Trivy scan frontend
-        uses: aquasecurity/trivy-action@0.28.0
-        with:
-          image-ref: finance-frontend:ci
-          format: table
-          severity: MEDIUM,HIGH,CRITICAL
-          exit-code: 1
-          ignore-unfixed: true
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:${TRIVY_VERSION} image \
+            --severity MEDIUM,HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --format table \
+            finance-frontend:ci
 
   docker-publish:
     runs-on: ubuntu-latest
