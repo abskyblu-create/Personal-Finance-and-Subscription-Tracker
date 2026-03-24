@@ -1,0 +1,4 @@
+# Temporary ignore while FastAPI 0.119.1 still constrains Starlette below 0.49.1.
+# Remove this entry once the application can move to a FastAPI release that pulls
+# a fixed Starlette version.
+CVE-2025-62727
