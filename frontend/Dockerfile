@@ -3,7 +3,8 @@ FROM node:22-bookworm-slim AS build
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --include=optional \
+    && npm install --no-save @rollup/rollup-linux-x64-gnu@4.60.0
 
 COPY . .
 RUN npm run build
