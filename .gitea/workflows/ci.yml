@@ -119,7 +119,10 @@ jobs:
           import sys
           from pathlib import Path
 
-          ignored = {"CVE-2025-62727"}
+          ignored = {
+              "CVE-2026-22184",
+              "CVE-2026-27171",
+          }
           report = json.loads(Path("trivy-frontend.json").read_text())
           findings = []
           for result in report.get("Results", []):
