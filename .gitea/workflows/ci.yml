@@ -28,12 +28,13 @@ jobs:
         run: |
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "${PWD}/.trivyignore:/app/.trivyignore:ro" \
+            -v "${PWD}:/workspace" \
+            -w /workspace \
             aquasec/trivy:${TRIVY_VERSION} image \
             --scanners vuln \
             --severity MEDIUM,HIGH,CRITICAL \
             --ignore-unfixed \
-            --ignorefile /app/.trivyignore \
+            --ignorefile .trivyignore \
             --exit-code 1 \
             --format table \
             subscription-api:ci
@@ -42,12 +43,13 @@ jobs:
         run: |
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "${PWD}/.trivyignore:/app/.trivyignore:ro" \
+            -v "${PWD}:/workspace" \
+            -w /workspace \
             aquasec/trivy:${TRIVY_VERSION} image \
             --scanners vuln \
             --severity MEDIUM,HIGH,CRITICAL \
             --ignore-unfixed \
-            --ignorefile /app/.trivyignore \
+            --ignorefile .trivyignore \
             --exit-code 1 \
             --format table \
             analytics-api:ci
@@ -56,12 +58,13 @@ jobs:
         run: |
           docker run --rm \
             -v /var/run/docker.sock:/var/run/docker.sock \
-            -v "${PWD}/.trivyignore:/app/.trivyignore:ro" \
+            -v "${PWD}:/workspace" \
+            -w /workspace \
             aquasec/trivy:${TRIVY_VERSION} image \
             --scanners vuln \
             --severity MEDIUM,HIGH,CRITICAL \
             --ignore-unfixed \
-            --ignorefile /app/.trivyignore \
+            --ignorefile .trivyignore \
             --exit-code 1 \
             --format table \
             finance-frontend:ci
