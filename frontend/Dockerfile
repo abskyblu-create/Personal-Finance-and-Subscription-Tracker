@@ -9,7 +9,7 @@ RUN npm ci --include=optional \
 COPY . .
 RUN npm run build
 
-FROM nginx:stable-bookworm
+FROM nginx:stable-alpine-slim
 
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist /usr/share/nginx/html
