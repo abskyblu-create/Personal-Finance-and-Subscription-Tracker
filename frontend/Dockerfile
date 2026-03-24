@@ -1,20 +1,18 @@
-FROM node:20-alpine
+FROM node:22-bookworm-slim AS build
 
 WORKDIR /app
-
-RUN addgroup -S app && adduser -S app -G app
 
 COPY package*.json ./
 RUN npm ci
 
 COPY . .
+RUN npm run build
 
-RUN mkdir -p /app/node_modules /app/.vite && chown -R app:app /app
+FROM nginx:stable-bookworm
 
-USER app
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/dist /usr/share/nginx/html
 
 EXPOSE 5173
 
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 CMD wget -qO- http://127.0.0.1:5173 > /dev/null || exit 1
-
-CMD ["npm", "run", "dev"]
+CMD ["nginx", "-g", "daemon off;"]
