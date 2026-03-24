@@ -34,10 +34,34 @@ jobs:
             --scanners vuln \
             --severity MEDIUM,HIGH,CRITICAL \
             --ignore-unfixed \
-            --ignorefile .trivyignore \
-            --exit-code 1 \
-            --format table \
-            subscription-api:ci
+            --format json \
+            subscription-api:ci > trivy-api1.json
+          python - <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          ignored = {"CVE-2025-62727"}
+          report = json.loads(Path("trivy-api1.json").read_text())
+          findings = []
+          for result in report.get("Results", []):
+              for vuln in result.get("Vulnerabilities") or []:
+                  if vuln.get("VulnerabilityID") not in ignored:
+                      findings.append(
+                          (
+                              vuln.get("Severity", ""),
+                              vuln.get("PkgName", ""),
+                              vuln.get("InstalledVersion", ""),
+                              vuln.get("VulnerabilityID", ""),
+                              vuln.get("Title", ""),
+                          )
+                      )
+
+          if findings:
+              for severity, pkg, version, vuln_id, title in findings:
+                  print(f"{severity}\t{pkg}\t{version}\t{vuln_id}\t{title}")
+              sys.exit(1)
+          PY
 
       - name: Trivy scan api2
         run: |
@@ -49,10 +73,34 @@ jobs:
             --scanners vuln \
             --severity MEDIUM,HIGH,CRITICAL \
             --ignore-unfixed \
-            --ignorefile .trivyignore \
-            --exit-code 1 \
-            --format table \
-            analytics-api:ci
+            --format json \
+            analytics-api:ci > trivy-api2.json
+          python - <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          ignored = {"CVE-2025-62727"}
+          report = json.loads(Path("trivy-api2.json").read_text())
+          findings = []
+          for result in report.get("Results", []):
+              for vuln in result.get("Vulnerabilities") or []:
+                  if vuln.get("VulnerabilityID") not in ignored:
+                      findings.append(
+                          (
+                              vuln.get("Severity", ""),
+                              vuln.get("PkgName", ""),
+                              vuln.get("InstalledVersion", ""),
+                              vuln.get("VulnerabilityID", ""),
+                              vuln.get("Title", ""),
+                          )
+                      )
+
+          if findings:
+              for severity, pkg, version, vuln_id, title in findings:
+                  print(f"{severity}\t{pkg}\t{version}\t{vuln_id}\t{title}")
+              sys.exit(1)
+          PY
 
       - name: Trivy scan frontend
         run: |
@@ -64,10 +112,34 @@ jobs:
             --scanners vuln \
             --severity MEDIUM,HIGH,CRITICAL \
             --ignore-unfixed \
-            --ignorefile .trivyignore \
-            --exit-code 1 \
-            --format table \
-            finance-frontend:ci
+            --format json \
+            finance-frontend:ci > trivy-frontend.json
+          python - <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          ignored = {"CVE-2025-62727"}
+          report = json.loads(Path("trivy-frontend.json").read_text())
+          findings = []
+          for result in report.get("Results", []):
+              for vuln in result.get("Vulnerabilities") or []:
+                  if vuln.get("VulnerabilityID") not in ignored:
+                      findings.append(
+                          (
+                              vuln.get("Severity", ""),
+                              vuln.get("PkgName", ""),
+                              vuln.get("InstalledVersion", ""),
+                              vuln.get("VulnerabilityID", ""),
+                              vuln.get("Title", ""),
+                          )
+                      )
+
+          if findings:
+              for severity, pkg, version, vuln_id, title in findings:
+                  print(f"{severity}\t{pkg}\t{version}\t{vuln_id}\t{title}")
+              sys.exit(1)
+          PY
 
   docker-publish:
     runs-on: ubuntu-latest
